@@ -1,12 +1,12 @@
 # BrickFold · 拼格
 
-[简体中文](README.md) · [Sample model](examples/seated.ldr) · [Parts list](examples/seated.csv) · [MIT license](LICENSE)
+[简体中文](README.md) · [Sample model](seated.ldr) · [Parts list](seated.csv) · [MIT license](LICENSE)
 
 Turn a photo into a **3D brick model** you can build layer by layer. Rotate the preview, inspect the instructions, edit the model in BrickLink Studio 2.0 and send a parts list to a supplier.
 
 The browser app and WeChat Mini Program share the same modeling engine. Both are free, with no account or subscription required. Photos are processed on your device and stay there.
 
-![Seated figure at steps 6, 11 and 19, showing the legs, torso and finished model](examples/build.png)
+![Seated figure at steps 6, 11 and 19, showing the legs, torso and finished model](build.png)
 
 **Try the seated figure.** The built-in example takes 19 steps and uses 535 pieces, including one 16×16 base. The counts above are cumulative. You can try it without choosing a photo.
 
@@ -31,9 +31,9 @@ A single photo cannot reveal hidden surfaces. The portrait template determines t
 
 ## From model to bricks
 
-- **Studio 模型** exports an LDraw file. Open it in BrickLink Studio 2.0 to edit the design. To try the [sample model](examples/seated.ldr), select **Download raw file** on its GitHub page.
+- **Studio 模型** exports an LDraw file. Open it in BrickLink Studio 2.0 to edit the design. To try the [sample model](seated.ldr), select **Download raw file** on its GitHub page.
 - **打印图纸** prints all steps or lets you save a PDF in the browser print dialog. Start with the 16×16 base and keep the lower edge of each diagram facing you. Numbers indicate LDraw color IDs.
-- **采购清单** exports a [CSV parts list](examples/seated.csv) with part ID, color name, LDraw color ID and quantity. Recount the parts after editing the design in Studio.
+- **采购清单** exports a [CSV parts list](seated.csv) with part ID, color name, LDraw color ID and quantity. Recount the parts after editing the design in Studio.
 
 Before ordering, verify part and color availability with your supplier. Check overhangs, connections and balance. Physical strength and stability have not been tested.
 
