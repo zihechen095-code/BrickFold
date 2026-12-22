@@ -1,0 +1,1 @@
+{"appid":"touristappid","projectname":"BrickFold","compileType":"miniprogram","setting":{"es6":true,"minified":true},"packOptions":{"ignore":[{"type":"file","value":"index.html"},{"type":"file","value":"test.js"}]}}

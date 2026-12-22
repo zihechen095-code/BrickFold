@@ -1,0 +1,15 @@
+<view class="page">
+<view class="top">BRICKFOLD　/　拼格</view>
+<view class="row"><button wx:for="{{names}}" wx:key="*this" data-i="{{index}}" bindtap="mode" class="{{index===kind?'on':''}}">{{item}}</button></view>
+<view class="hint">{{tips[kind]}}</view>
+<button class="on" bindtap="photo">{{loaded?'更换照片':'选择照片 · 仅本机处理'}}</button>
+<canvas type="2d" id="preview" bindtouchstart="start" catchtouchmove="move"></canvas>
+<view>{{count}} 件　·　第 {{step+1}} / {{max+1}} 步　·　{{flat?'图纸下沿为正面':'左右滑动旋转'}}</view>
+<slider min="0" max="{{max}}" value="{{step}}" bindchange="step" activeColor="#167763"/>
+<view class="row"><button bindtap="toggle">{{flat?'立体预览':'本层图纸'}}</button><button bindtap="play">{{playing?'暂停':'演示搭建'}}</button></view>
+<view wx:if="{{kind===0}}">白框眼镜 <switch checked="{{glasses}}" bindchange="specs" color="#167763"/></view>
+<view wx:else>{{kind===1?'厚度系数':'地形起伏'}}<slider min="1" max="8" value="{{level}}" bindchange="level" show-value/></view>
+<view class="hint">{{parts}}</view>
+<view class="row"><button data-ext="ldr" bindtap="send">Studio 模型</button><button data-ext="csv" bindtap="send">采购清单</button></view>
+<button bindtap="png">查看并保存当前图像</button>
+<view class="hint">图纸数字为 LDraw 色号。采购前请向商家核对颜色与库存。</view></view>

@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拼格 · BrickFold</title>
+<style>
+body{font:16px/1.7 system-ui;background:#f6f4ed;color:#163437;margin:3vw auto;max-width:1060px;padding:16px}
+main{display:grid;grid-template-columns:1fr 1.6fr;gap:32px}small{letter-spacing:3px;color:#16735e}h1{margin:.3em 0}
+canvas{display:block;width:100%;border-radius:22px;touch-action:none}
+button,label{background:white;color:inherit;border:1px solid #ccd7d3;font:inherit;border-radius:12px;padding:8px 15px;cursor:pointer;margin:3px}
+button:hover,.on,label{background:#126450;color:white}label{display:block;text-align:center}input[type=range]{width:100%;accent-color:#126450}
+p{color:#496363}section{margin-top:15px}article{display:none}#stats{font-weight:bold;margin-top:10px}#hint{min-height:54px}
+@media(max-width:700px){main{display:block}button{font-size:14px;padding:6px 11px}}
+@media print{main{display:none}article{display:block;break-after:page}canvas{width:155mm}}
+</style><main><div><small>BRICKFOLD　/　拼格</small><h1>照片变成立体积木</h1>
+<nav><button class="on">人像</button><button>物体</button><button>风景</button></nav>
+<p id="hint"></p><label>选择本地照片<input hidden type="file" accept="image/*" id="pic"></label>
+<p id="source">当前为示例模型，照片仅在本机处理。</p>
+<div id="portrait"><input id="spec" type="checkbox" checked> 白框眼镜</div><div id="depth" hidden>厚度 / 起伏<input id="amount" type="range" min="1" max="8" value="4"></div>
+<section><b>导出作品</b><br>
+<button onclick="save('ldr')">Studio 模型</button><button onclick="save('csv')">采购清单</button>
+<button onclick="paper()">打印图纸</button><button onclick="cv.toBlob(b=>download('png',b))">保存 PNG</button><button id="video">录制搭建视频</button></section>
+<p>底座 16 × 16。下单前请核对零件颜色、库存与结构强度。</p></div>
+<div><canvas id="cv" width="640" height="640"></canvas><div id="stats"></div>
+<input id="slider" type="range" min="0">
+<button id="view">本层图纸</button><button id="play">演示搭建</button><button id="spin">旋转</button> <span id="help">拖动模型查看侧面</span>
+</div></main><div id="pages"></div>
+<script>var module={exports:{}}</script><script src="engine.js"></script><script>
+const E=module.exports,ctx=cv.getContext('2d'),tabs=[...document.querySelectorAll('nav button')]
+let B,pixels,kind=0,angle=-.45,flat=false,timer,mouse
+function paint(){
+ E.draw(ctx,B,+slider.value,angle,flat)
+ stats.textContent=B.length+' 件　·　第 '+(+slider.value+1)+' / '+(+slider.max+1)+' 步　·　本层 '+B.filter(p=>p[0]==slider.value).length+' 件'
+ view.textContent=flat?'立体预览':'本层图纸'
+ help.textContent=flat?'下沿为正面，数字是色号':'拖动模型查看侧面'
+}
+function stop(){clearInterval(timer);timer=null;play.textContent='演示搭建';spin.textContent='旋转'}
+function refresh(m=kind,data=pixels){
+ stop()
+ try{B=E.build(m,data,+amount.value,spec.checked)}catch(e){alert(e.message);return}
+ kind=m;pixels=data;portrait.hidden=m!==0;depth.hidden=!m
+ tabs.forEach((b,i)=>b.className=i===m?'on':'')
+ hint.textContent=['用居中单人照为坐姿人偶取色，发型与姿势来自模板。','选用纯色背景，左上角留白。轮廓向后加厚，灰砖支撑底部。','将亮度换算为高度，生成暗处高、亮处低的微缩地形。'][m]
+ slider.max=B[B.length-1][0];slider.value=slider.max;flat=false;paint()
+}
+tabs.forEach((b,i)=>b.onclick=()=>refresh(i))
+amount.onchange=spec.onchange=()=>refresh()
+pic.onchange=async()=>{
+ const f=pic.files[0];if(!f)return
+ try{
+ const image=await createImageBitmap(f),s=Math.min(image.width,image.height),a=document.createElement('canvas')
+ a.width=a.height=16;const g=a.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(image,(image.width-s)/2,(image.height-s)/2,s,s,0,0,16,16);image.close()
+ const data=g.getImageData(0,0,16,16).data;refresh(kind,data)
+ if(pixels===data)document.getElementById('source').textContent=f.name+' · 居中方形取景'
+ }catch{alert('图片读取失败，请换用 JPG 或 PNG')}
+}
+slider.oninput=()=>{stop();paint()}
+view.onclick=()=>{stop();flat=!flat;paint()}
+cv.onpointerdown=e=>{stop();mouse=e.clientX;cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(mouse!=null){angle+=(e.clientX-mouse)/120;mouse=e.clientX;paint()}}
+cv.onlostpointercapture=()=>mouse=null
+spin.onclick=()=>{if(timer)return stop();flat=false;spin.textContent='暂停';timer=setInterval(()=>{angle+=.045;paint()},45)}
+play.onclick=()=>{if(timer)return stop();slider.value=0;paint();play.textContent='暂停';timer=setInterval(()=>{if(slider.value===slider.max)return stop();slider.stepUp();paint()},700)}
+function download(ext,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BrickFold.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function save(ext){download(ext,new Blob([E.files(B)[ext]]))}
+function paper(){
+ stop();pages.replaceChildren()
+ for(let i=0;i<=+slider.max;i++){
+ const p=document.createElement('article'),v=document.createElement('canvas'),q={}
+ v.width=v.height=640;E.draw(v.getContext('2d'),B,i,0,true)
+ B.filter(b=>b[0]===i).forEach(b=>{const key=b[6]+' '+E.palette[b[5]][0]+' ('+b[5]+')';q[key]=(q[key]||0)+1})
+ p.innerHTML='<h2>拼格　/　第 '+(i+1)+' 步</h2>下沿为正面 · 数字为 LDraw 色号'
+ p.append(v,Object.keys(q).map(k=>k+' × '+q[k]).join('　'));pages.append(p)
+ }print()
+}
+video.onclick=async()=>{
+ stop()
+ if(!window.MediaRecorder||!cv.captureStream)return alert('请在桌面 Chrome 中打开')
+ const stream=cv.captureStream(24),chunks=[],r=new MediaRecorder(stream)
+ r.ondataavailable=e=>chunks.push(e.data)
+ r.onstop=()=>{download(r.mimeType.includes('mp4')?'mp4':'webm',new Blob(chunks,{type:r.mimeType}));stream.getTracks().forEach(t=>t.stop())}
+ document.querySelector('main').inert=true;video.textContent='录制中…';flat=false;r.start()
+ const wait=t=>new Promise(ok=>setTimeout(ok,t))
+ for(let i=0;i<=+slider.max;i++){slider.value=i;paint();await wait(600)}
+ for(let i=0;i<120;i++){angle+=Math.PI/60;paint();await wait(42)}
+ r.stop();document.querySelector('main').inert=false;video.textContent='录制搭建视频'
+}
+refresh()
+</script></html>
